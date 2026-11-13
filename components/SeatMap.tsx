@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Button, Typography } from 'heroui-native';
 import { DoorOpen, Coffee } from 'lucide-react-native';
 import { colors, occupiedSeats, heldSeats } from '@/lib/cafe';
+import { SleepingCorgi } from '@/components/SleepingCorgi';
 const positions = [
   [12, 20],
   [27, 20],
@@ -161,9 +162,15 @@ export function SeatMap({
                 borderWidth: 1.5,
               }}
             >
-              <Button.Label style={{ fontSize: 11, color: isSelected ? colors.white : colors.ink }}>
-                {id}
-              </Button.Label>
+              {occupied ? (
+                <SleepingCorgi />
+              ) : (
+                <Button.Label
+                  style={{ fontSize: 11, color: isSelected ? colors.white : colors.ink }}
+                >
+                  {id}
+                </Button.Label>
+              )}
             </Button>
           );
         })}
@@ -184,16 +191,20 @@ export function SeatLegend() {
         ['On the way', colors.yellow, colors.yellow],
       ].map(([label, bg, border]) => (
         <View key={label} className="flex-row items-center gap-1.5">
-          <View
-            style={{
-              width: 11,
-              height: 11,
-              borderRadius: 3,
-              backgroundColor: bg,
-              borderColor: border,
-              borderWidth: 1.5,
-            }}
-          />
+          {label === 'Taken' ? (
+            <SleepingCorgi size={20} />
+          ) : (
+            <View
+              style={{
+                width: 11,
+                height: 11,
+                borderRadius: 3,
+                backgroundColor: bg,
+                borderColor: border,
+                borderWidth: 1.5,
+              }}
+            />
+          )}
           <Typography className="text-muted" style={{ fontSize: 11 }}>
             {label}
           </Typography>
