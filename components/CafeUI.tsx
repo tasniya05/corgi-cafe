@@ -14,7 +14,8 @@ export function CafeHeader() {
         <Image
           source={require('@/assets/corgi-logo.png')}
           accessibilityLabel="Corgi Cafe"
-          style={{ width: logoWidth, height: logoWidth * (702 / 2304), resizeMode: 'contain' }}
+          resizeMode="contain"
+          style={{ width: logoWidth, height: logoWidth * (702 / 2304) }}
         />
         {width >= 360 ? (
           <Typography className="text-muted" style={{ fontSize: 11 }}>
