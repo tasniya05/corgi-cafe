@@ -1,27 +1,194 @@
-import { Stack } from 'expo-router';
-import { Text } from 'heroui-native';
+import { useState, useEffect } from 'react';
 import { View } from 'react-native';
-
-export default function Home() {
-  return <ScreenContent />;
-}
-
-function ScreenContent() {
+import { Button, Dialog, Typography } from 'heroui-native';
+import { ArrowUpRight, Users, Clock3, Check, Armchair } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { CafeScreen, Choices, DemoNote, Heading } from '@/components/CafeUI';
+import { SeatMap, SeatLegend } from '@/components/SeatMap';
+import { colors, useCafe, queueInfo, selectFeedback, errorFeedback } from '@/lib/cafe';
+export default function SeatsScreen() {
+  const hold = useCafe((s) => s.hold);
+  const reserve = useCafe((s) => s.reserve);
+  const cancelHold = useCafe((s) => s.cancelHold);
+  const expireHold = useCafe((s) => s.expireHold);
+  const queue = useCafe((s) => s.queue);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [eta, setEta] = useState(15);
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    expireHold();
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      expireHold();
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [expireHold]);
+  const available = 8 - (hold?.seats.length ?? 0);
+  const toggle = (id: number) => {
+    if (hold) return;
+    setError('');
+    if (selected.includes(id)) {
+      setSelected(selected.filter((s) => s !== id));
+      selectFeedback();
+    } else if (selected.length < 4) {
+      setSelected([...selected, id]);
+      selectFeedback();
+    } else {
+      setError('Choose up to 4 seats.');
+      errorFeedback();
+    }
+  };
   return (
-    <View className="bg-background p-safe flex basis-full flex-col">
-      <Stack.Screen
-        options={{
-          title: 'Home',
-        }}
-      />
-      <View className="flex-1 items-center justify-center">
-        <Text.Heading type="h2" align="center" className="mb-4">
-          Welcome to Your App
-        </Text.Heading>
-        <Text.Paragraph align="center" color="muted">
-          This is your starting point. Start building something amazing!
-        </Text.Paragraph>
+    <CafeScreen>
+      <View className="mb-5">
+        <Typography weight="bold" style={{ fontSize: 37, lineHeight: 41, letterSpacing: -1.8 }}>
+          Your next stop.{'\n'}Your favourite spot.
+        </Typography>
       </View>
-    </View>
+      <View className="bg-orange-soft flex-row items-center justify-between rounded-2xl p-4">
+        <View className="flex-row items-baseline gap-2">
+          <Typography
+            style={{ fontSize: 38, lineHeight: 44, color: colors.orange, letterSpacing: -1.5 }}
+            weight="bold"
+          >
+            {available}
+          </Typography>
+          <View>
+            <Typography weight="semibold" style={{ fontSize: 15 }}>
+              seats available
+            </Typography>
+            <Typography className="text-muted" style={{ fontSize: 12 }}>
+              of 24 · demo availability
+            </Typography>
+          </View>
+        </View>
+        <Armchair size={31} color={colors.orange} strokeWidth={1.7} />
+      </View>
+      <Heading
+        right={
+          <Typography style={{ fontSize: 12, color: colors.muted }}>
+            {hold ? 'Your seats are on hold' : 'Tap a free seat'}
+          </Typography>
+        }
+      >
+        Find your spot
+      </Heading>
+      <SeatMap selected={selected} held={hold?.seats ?? []} onSelect={toggle} />
+      <SeatLegend />
+      <View className="bg-sunshine mt-5 flex-row items-center gap-3 rounded-xl px-4 py-3">
+        <Users size={21} color={colors.ink} />
+        <Typography className="flex-1" style={{ fontSize: 13, lineHeight: 19 }} weight="medium">
+          4 people on their way in 15 minutes
+          {hold
+            ? ` · plus your ${hold.seats.length === 1 ? 'seat' : 'group'} in ${Math.max(0, Math.ceil((hold.arrivalAt - now) / 60000))} min`
+            : ''}
+        </Typography>
+      </View>
+      {error ? (
+        <Typography className="mt-3" style={{ fontSize: 13, color: colors.orange }}>
+          {error}
+        </Typography>
+      ) : null}
+      {hold ? (
+        <View className="mt-4 gap-2">
+          <View className="flex-row items-center gap-2">
+            <Check size={18} color={colors.orange} />
+            <Typography weight="semibold" style={{ fontSize: 14 }}>
+              Seat{hold.seats.length === 1 ? '' : 's'} {hold.seats.join(', ')} on soft hold
+            </Typography>
+          </View>
+          <Typography className="text-muted" style={{ fontSize: 12 }}>
+            Arriving in {Math.max(0, Math.ceil((hold.arrivalAt - now) / 60000))} min · expires at{' '}
+            {new Date(hold.expiresAt).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Typography>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              cancelHold();
+              setSelected([]);
+            }}
+          >
+            <Button.Label>Cancel my hold</Button.Label>
+          </Button>
+        </View>
+      ) : (
+        <Button
+          className="mt-4 rounded-xl"
+          isDisabled={!selected.length}
+          onPress={() => setOpen(true)}
+        >
+          <Button.Label>
+            {selected.length
+              ? `I'm on my way · ${selected.length} ${selected.length === 1 ? 'seat' : 'seats'}`
+              : 'Choose a seat to soft hold'}
+          </Button.Label>
+          <ArrowUpRight size={18} color={colors.white} />
+        </Button>
+      )}
+      <DemoNote>Illustrative layout · demo availability · holds aren’t guaranteed</DemoNote>
+      <View className="border-border mt-6 flex-row items-center justify-between border-t pt-4">
+        <View className="flex-row items-center gap-2">
+          <Clock3 size={18} color={colors.orange} />
+          <View>
+            <Typography weight="semibold" style={{ fontSize: 14 }}>
+              Coffee queue: {queue.toLowerCase()}
+            </Typography>
+            <Typography className="text-muted" style={{ fontSize: 12 }}>
+              About {queueInfo[queue].minutes} min to your coffee
+            </Typography>
+          </View>
+        </View>
+        <Button
+          isIconOnly
+          variant="ghost"
+          accessibilityLabel="Check coffee queue"
+          onPress={() => router.push('/queue')}
+        >
+          <ArrowUpRight color={colors.ink} size={22} />
+        </Button>
+      </View>
+      <Dialog isOpen={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay />
+          <Dialog.Content className="rounded-3xl p-6">
+            <Dialog.Close />
+            <Dialog.Title>See you soon.</Dialog.Title>
+            <Dialog.Description className="mt-2">
+              Seat{selected.length === 1 ? '' : 's'} {selected.join(', ')} · a heads-up, not a
+              guaranteed reservation.
+            </Dialog.Description>
+            <Typography weight="semibold" className="mt-5 mb-3">
+              Arriving in
+            </Typography>
+            <Choices
+              values={[5, 10, 15, 20]}
+              value={eta}
+              onChange={setEta}
+              label={(v) => `${v} min`}
+            />
+            <Typography className="text-muted mt-4 mb-5" style={{ fontSize: 12 }}>
+              Your hold expires 5 minutes after your arrival time. This preview is not shared with
+              the cafe.
+            </Typography>
+            <Button
+              onPress={() => {
+                reserve(selected, eta);
+                setOpen(false);
+                setSelected([]);
+              }}
+            >
+              <Button.Label>
+                Soft hold {selected.length === 1 ? 'my seat' : 'our seats'}
+              </Button.Label>
+            </Button>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
+    </CafeScreen>
   );
 }

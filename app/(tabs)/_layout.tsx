@@ -1,11 +1,9 @@
-import { Home } from 'lucide-react-native';
+import { Armchair, Coffee, ShoppingBag } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useThemeColor } from 'heroui-native';
-import { useUniwind } from 'uniwind';
-
+import { selectFeedback } from '@/lib/cafe';
 export default function TabLayout() {
-  const { theme } = useUniwind();
   const [background, foreground, border, accent, muted] = useThemeColor([
     'background',
     'foreground',
@@ -13,30 +11,56 @@ export default function TabLayout() {
     'accent',
     'muted',
   ]);
-
   return (
     <>
-      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      {/* eslint-disable-next-line react/style-prop-object -- Expo StatusBar.style accepts a string enum, not a view style object. */}
+      <StatusBar style="dark" />
       <Tabs
+        screenListeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (navigation.getState().routes[navigation.getState().index]?.key !== route.key)
+              selectFeedback();
+          },
+        })}
         screenOptions={{
-          headerStyle: { backgroundColor: background },
-          headerTintColor: foreground,
-          headerTitleStyle: { color: foreground },
-          headerShadowVisible: false,
+          headerShown: false,
           sceneStyle: { backgroundColor: background },
           tabBarStyle: {
             backgroundColor: background,
             borderTopColor: border,
+            height: 78,
+            paddingTop: 9,
+            paddingBottom: 16,
           },
           tabBarActiveTintColor: accent,
           tabBarInactiveTintColor: muted,
+          tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11 },
+          headerTintColor: foreground,
         }}
       >
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Home',
-            tabBarIcon: ({ color, size }) => <Home color={color} size={size ?? 24} />,
+            title: 'Seats',
+            tabBarIcon: ({ color, size }) => (
+              <Armchair color={color} size={size} strokeWidth={1.8} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="queue"
+          options={{
+            title: 'Coffee queue',
+            tabBarIcon: ({ color, size }) => <Coffee color={color} size={size} strokeWidth={1.8} />,
+          }}
+        />
+        <Tabs.Screen
+          name="order"
+          options={{
+            title: 'Order ahead',
+            tabBarIcon: ({ color, size }) => (
+              <ShoppingBag color={color} size={size} strokeWidth={1.8} />
+            ),
           }}
         />
       </Tabs>
