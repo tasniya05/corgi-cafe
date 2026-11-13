@@ -20,6 +20,9 @@ import {
 } from 'lucide-react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { CafeScreen, Choices, Heading, DemoNote } from '@/components/CafeUI';
+import { SoftHoldContent as OrderDialogContent } from '@/components/SoftHoldContent';
+import { SoftHoldPortal as WebOrderDialogPortal } from '@/components/SoftHoldPortal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   colors,
   useCafe,
@@ -33,6 +36,8 @@ import {
   type MenuItem,
   type DrinkOptions,
 } from '@/lib/cafe';
+const OrderDialogPortal = Platform.OS === 'web' ? WebOrderDialogPortal : Dialog.Portal;
+
 export default function OrderScreen() {
   const usual = useCafe((s) => s.usual);
   const cart = useCafe((s) => s.cart);
@@ -52,7 +57,8 @@ export default function OrderScreen() {
   const menuRef = useRef<FlatList<MenuItem>>(null);
   const isWeb = Platform.OS === 'web';
   const [saved, setSaved] = useState(false);
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const categories: Category[] =
     kind === 'Drinks'
       ? ['Coffee', 'Iced coffee', 'Not coffee', 'Tea', 'Smoothies']
@@ -284,13 +290,37 @@ export default function OrderScreen() {
           if (!value) setEditing(null);
         }}
       >
-        <Dialog.Portal>
+        <OrderDialogPortal
+          hostName={isWeb ? 'cafe-order-item' : undefined}
+          style={
+            isWeb ? { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 } : undefined
+          }
+        >
           <Dialog.Overlay />
-          <Dialog.Content className="rounded-3xl p-5">
-            <Dialog.Close />
-            <Dialog.Title className="pr-8">{editing?.name}</Dialog.Title>
+          <OrderDialogContent
+            testID="order-item-dialog"
+            className="rounded-3xl p-5"
+            isSwipeable={isWeb ? false : undefined}
+            style={isWeb ? { width: Math.min(420, width - 40), alignSelf: 'center' } : undefined}
+          >
+            {isWeb ? (
+              <View className="flex-row items-center justify-between gap-3">
+                <Dialog.Title className="flex-1">{editing?.name}</Dialog.Title>
+                <Dialog.Close accessibilityLabel="Close item options" />
+              </View>
+            ) : (
+              <>
+                <Dialog.Close />
+                <Dialog.Title className="pr-8">{editing?.name}</Dialog.Title>
+              </>
+            )}
             <ScrollView
-              style={{ maxHeight: height * 0.45 }}
+              testID="order-item-body"
+              style={{
+                maxHeight: isWeb
+                  ? Math.max(40, height - insets.top - insets.bottom - 260)
+                  : height * 0.45,
+              }}
               contentContainerStyle={{ paddingTop: 16, paddingBottom: 8 }}
             >
               {editing?.ingredients ? (
@@ -392,7 +422,7 @@ export default function OrderScreen() {
                 </View>
               </View>
             </ScrollView>
-            <View className="mt-4 gap-2">
+            <View className="mt-4 gap-2" style={isWeb ? { flexShrink: 0 } : undefined}>
               <Button
                 onPress={() => {
                   add(draft);
@@ -416,8 +446,8 @@ export default function OrderScreen() {
                 </Button>
               ) : null}
             </View>
-          </Dialog.Content>
-        </Dialog.Portal>
+          </OrderDialogContent>
+        </OrderDialogPortal>
       </Dialog>
       {!isWeb ? (
         <Dialog isOpen={basketOpen} onOpenChange={setBasketOpen}>

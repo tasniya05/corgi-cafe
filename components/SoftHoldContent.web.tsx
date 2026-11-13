@@ -10,7 +10,8 @@ export function SoftHoldContent({ style, ...props }: ComponentProps<typeof Dialo
   return (
     <>
       <style>{`
-        [data-testid="soft-hold-dialog"] [data-testid="soft-hold-body"] {
+        [data-testid="soft-hold-dialog"] [data-testid="soft-hold-body"],
+        [data-testid="order-item-dialog"] [data-testid="order-item-body"] {
           min-height: 0;
           flex-shrink: 1;
           margin-bottom: 8px;

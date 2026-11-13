@@ -2,9 +2,11 @@ import type { ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
 import { Dialog, PortalHost } from 'heroui-native';
 
-const hostName = 'cafe-soft-hold';
-
-export function SoftHoldPortal({ style, ...props }: ComponentProps<typeof Dialog.Portal>) {
+export function SoftHoldPortal({
+  style,
+  hostName = 'cafe-soft-hold',
+  ...props
+}: ComponentProps<typeof Dialog.Portal>) {
   if (typeof document === 'undefined') return null;
   return (
     <>
