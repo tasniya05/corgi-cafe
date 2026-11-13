@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { View } from 'react-native';
+import { View, ScrollView, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Dialog, Typography } from 'heroui-native';
 import { ArrowUpRight, Users, Clock3, Check, Armchair } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -7,6 +8,9 @@ import { CafeScreen, Choices, DemoNote, Heading } from '@/components/CafeUI';
 import { SeatMap, SeatLegend } from '@/components/SeatMap';
 import { colors, useCafe, queueInfo, selectFeedback, errorFeedback } from '@/lib/cafe';
 export default function SeatsScreen() {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const dialogBodyMaxHeight = Math.max(80, height - insets.top - insets.bottom - 224);
   const hold = useCafe((s) => s.hold);
   const reserve = useCafe((s) => s.reserve);
   const cancelHold = useCafe((s) => s.cancelHold);
@@ -153,29 +157,43 @@ export default function SeatsScreen() {
         </Button>
       </View>
       <Dialog isOpen={open} onOpenChange={setOpen}>
-        <Dialog.Portal>
+        <Dialog.Portal style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
           <Dialog.Overlay />
-          <Dialog.Content className="rounded-3xl p-6">
-            <Dialog.Close />
-            <Dialog.Title>See you soon.</Dialog.Title>
-            <Dialog.Description className="mt-2">
-              Seat{selected.length === 1 ? '' : 's'} {selected.join(', ')} · a heads-up, not a
-              guaranteed reservation.
-            </Dialog.Description>
-            <Typography weight="semibold" className="mt-5 mb-3">
-              Arriving in
-            </Typography>
-            <Choices
-              values={[5, 10, 15, 20]}
-              value={eta}
-              onChange={setEta}
-              label={(v) => `${v} min`}
-            />
-            <Typography className="text-muted mt-4 mb-5" style={{ fontSize: 12 }}>
-              Your hold expires 5 minutes after your arrival time. This preview is not shared with
-              the cafe.
-            </Typography>
+          <Dialog.Content
+            testID="soft-hold-dialog"
+            isSwipeable={false}
+            className="rounded-3xl p-5"
+            style={{ width: Math.min(420, width - 40), alignSelf: 'center' }}
+          >
+            <View className="mb-3 flex-row items-center justify-between gap-3">
+              <Dialog.Title className="flex-1">See you soon.</Dialog.Title>
+              <Dialog.Close testID="close-soft-hold" accessibilityLabel="Close soft hold" />
+            </View>
+            <ScrollView
+              style={{ maxHeight: dialogBodyMaxHeight }}
+              contentContainerStyle={{ paddingBottom: 20 }}
+              showsVerticalScrollIndicator
+            >
+              <Dialog.Description>
+                Seat{selected.length === 1 ? '' : 's'} {selected.join(', ')} · a heads-up, not a
+                guaranteed reservation.
+              </Dialog.Description>
+              <Typography weight="semibold" className="mt-5 mb-3">
+                Arriving in
+              </Typography>
+              <Choices
+                values={[5, 10, 15, 20]}
+                value={eta}
+                onChange={setEta}
+                label={(v) => `${v} min`}
+              />
+              <Typography className="text-muted mt-4" style={{ fontSize: 12 }}>
+                Your hold expires 5 minutes after your arrival time. This preview is not shared with
+                the cafe.
+              </Typography>
+            </ScrollView>
             <Button
+              testID="confirm-soft-hold"
               onPress={() => {
                 reserve(selected, eta);
                 setOpen(false);
