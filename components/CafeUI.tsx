@@ -2,40 +2,25 @@ import type { ReactNode } from 'react';
 import { Image, View, ScrollView, useWindowDimensions } from 'react-native';
 import { Typography, Button } from 'heroui-native';
 import { Clock3 } from 'lucide-react-native';
-import Svg, { Path, Circle } from 'react-native-svg';
 import { colors, selectFeedback } from '@/lib/cafe';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function CorgiMark({ size = 44 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Circle cx="32" cy="32" r="30" fill={colors.orangeLight} />
-      <Path
-        d="M15 29 18 9 29 23 39 16 51 10 48 32C54 43 43 54 31 54L28 42 17 39 11 32Z"
-        fill={colors.orange}
-      />
-      <Path d="m18 29 11-1 5-6-1 15 8 8-10 7-3-10-10-3-5-7 6 1Z" fill={colors.white} />
-      <Circle cx="38" cy="29" r="2" fill={colors.ink} />
-      <Path d="m13 30 6-1-3 5Z" fill={colors.ink} />
-    </Svg>
-  );
-}
 export function CafeHeader() {
   const { width } = useWindowDimensions();
+  const logoWidth = Math.min(190, width - 156);
   return (
     <View className="flex-row items-center justify-between px-6 pt-3 pb-5">
-      <View className="flex-row items-center gap-2">
-        <CorgiMark />
-        <View>
-          <Typography weight="bold" style={{ fontSize: 18, letterSpacing: -0.5 }}>
-            corgi cafe
+      <View className="flex-1 gap-2">
+        <Image
+          source={require('@/assets/corgi-logo.png')}
+          accessibilityLabel="Corgi Cafe"
+          style={{ width: logoWidth, height: logoWidth * (702 / 2304), resizeMode: 'contain' }}
+        />
+        {width >= 360 ? (
+          <Typography className="text-muted" style={{ fontSize: 11 }}>
+            Where tech builders meet.
           </Typography>
-          {width >= 360 ? (
-            <Typography className="text-muted" style={{ fontSize: 11 }}>
-              Where tech builders meet.
-            </Typography>
-          ) : null}
-        </View>
+        ) : null}
       </View>
       <View className="bg-paper flex-row items-center gap-1 rounded-full px-3 py-2">
         <Clock3 size={12} color={colors.muted} />
