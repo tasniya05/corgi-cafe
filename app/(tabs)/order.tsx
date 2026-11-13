@@ -120,12 +120,12 @@ export default function OrderScreen() {
               ) : null}
               <View className="bg-accent mt-5 rounded-2xl p-5">
                 <View className="mb-4 flex-row items-center justify-between">
-                  <Typography style={{ color: colors.white, fontSize: 13 }}>Your usual</Typography>
-                  <Coffee size={25} color={colors.white} strokeWidth={1.7} />
+                  <Typography style={{ color: colors.ink, fontSize: 13 }}>Your usual</Typography>
+                  <Coffee size={25} color={colors.ink} strokeWidth={1.7} />
                 </View>
                 <Typography
                   weight="bold"
-                  style={{ color: colors.white, fontSize: 26, letterSpacing: -0.8 }}
+                  style={{ color: colors.ink, fontSize: 26, letterSpacing: -0.8 }}
                 >
                   {usualItem?.name}
                 </Typography>
@@ -133,8 +133,8 @@ export default function OrderScreen() {
                   {optionLabel(usual.options)} · {money(itemPrice(usual))}
                 </Typography>
                 <Button className="mt-5 rounded-xl bg-white" onPress={orderUsual}>
-                  <Button.Label style={{ color: colors.orange }}>Order my usual</Button.Label>
-                  <ArrowUpRight size={18} color={colors.orange} />
+                  <Button.Label style={{ color: colors.ink }}>Order my usual</Button.Label>
+                  <ArrowUpRight size={18} color={colors.ink} />
                 </Button>
               </View>
               <DemoNote>Preview orders only · no payment or cafe notification</DemoNote>
@@ -194,7 +194,7 @@ export default function OrderScreen() {
                 accessibilityLabel={`Add ${item.name}`}
                 onPress={() => openItem(item)}
               >
-                <Plus size={17} color={colors.orange} />
+                <Plus size={17} color={colors.ink} />
               </Button>
             </View>
           )}
@@ -208,7 +208,7 @@ export default function OrderScreen() {
         {cart.length ? (
           <View className="border-border bg-background border-t px-6 py-3">
             <Button className="rounded-xl" onPress={() => setBasketOpen(true)}>
-              <ShoppingBag color={colors.white} size={18} />
+              <ShoppingBag color={colors.ink} size={18} />
               <Button.Label>
                 {count} {count === 1 ? 'item' : 'items'} · Review order · {money(total)}
               </Button.Label>
@@ -274,7 +274,7 @@ export default function OrderScreen() {
                             {extra.label} · +{money(extra.price)}
                           </Button.Label>
                           {options[extra.key] ? (
-                            <Check size={16} color={colors.orange} />
+                            <Check size={16} color={colors.ink} />
                           ) : (
                             <Plus size={16} color={colors.ink} />
                           )}
@@ -290,7 +290,7 @@ export default function OrderScreen() {
                     >
                       <Button.Label>Extra matcha · +£0.50</Button.Label>
                       {options.extraMatcha ? (
-                        <Check size={16} color={colors.orange} />
+                        <Check size={16} color={colors.ink} />
                       ) : (
                         <Plus size={16} color={colors.ink} />
                       )}
@@ -347,7 +347,7 @@ export default function OrderScreen() {
                     setSaved(true);
                   }}
                 >
-                  <Bookmark size={16} color={colors.orange} />
+                  <Bookmark size={16} color={colors.ink} />
                   <Button.Label>
                     {saved ? 'Saved as your usual' : 'Make this my usual'}
                   </Button.Label>

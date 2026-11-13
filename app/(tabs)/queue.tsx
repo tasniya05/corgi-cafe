@@ -101,7 +101,7 @@ export default function QueueScreen() {
           }}
         >
           <Button.Label>Order my usual</Button.Label>
-          <ArrowUpRight size={18} color={colors.white} />
+          <ArrowUpRight size={18} color={colors.ink} />
         </Button>
       </View>
       <Heading

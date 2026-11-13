@@ -5,12 +5,12 @@ import * as Haptics from 'expo-haptics';
 
 export const colors = {
   ink: '#30251E',
-  orange: '#BD4E18',
+  orange: '#FF6600',
   orangeLight: '#FFF0E5',
   yellow: '#F8D96B',
   yellowLight: '#FFF6CF',
   yellowTrack: '#DCC578',
-  onOrangeMuted: '#FFE3D1',
+  onOrangeMuted: '#4D2B16',
   paper: '#F8F6F2',
   white: '#FFFFFF',
   muted: '#796D63',

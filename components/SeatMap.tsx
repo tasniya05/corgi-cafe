@@ -165,11 +165,7 @@ export function SeatMap({
               {occupied ? (
                 <SleepingCorgi />
               ) : (
-                <Button.Label
-                  style={{ fontSize: 11, color: isSelected ? colors.white : colors.ink }}
-                >
-                  {id}
-                </Button.Label>
+                <Button.Label style={{ fontSize: 11, color: colors.ink }}>{id}</Button.Label>
               )}
             </Button>
           );

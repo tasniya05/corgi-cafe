@@ -34,7 +34,7 @@ export default function TabLayout() {
           },
           tabBarActiveTintColor: accent,
           tabBarInactiveTintColor: muted,
-          tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11 },
+          tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11, color: foreground },
           headerTintColor: foreground,
         }}
       >

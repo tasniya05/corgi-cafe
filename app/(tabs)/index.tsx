@@ -55,7 +55,7 @@ export default function SeatsScreen() {
       <View className="bg-orange-soft flex-row items-center justify-between rounded-2xl p-4">
         <View className="flex-row items-baseline gap-2">
           <Typography
-            style={{ fontSize: 38, lineHeight: 44, color: colors.orange, letterSpacing: -1.5 }}
+            style={{ fontSize: 38, lineHeight: 44, color: colors.ink, letterSpacing: -1.5 }}
             weight="bold"
           >
             {available}
@@ -92,7 +92,7 @@ export default function SeatsScreen() {
         </Typography>
       </View>
       {error ? (
-        <Typography className="mt-3" style={{ fontSize: 13, color: colors.orange }}>
+        <Typography className="mt-3" style={{ fontSize: 13, color: colors.ink }}>
           {error}
         </Typography>
       ) : null}
@@ -132,7 +132,7 @@ export default function SeatsScreen() {
               ? `I'm on my way · ${selected.length} ${selected.length === 1 ? 'seat' : 'seats'}`
               : 'Choose a seat to soft hold'}
           </Button.Label>
-          <ArrowUpRight size={18} color={colors.white} />
+          <ArrowUpRight size={18} color={colors.ink} />
         </Button>
       )}
       <DemoNote>Illustrative layout · demo availability · holds aren’t guaranteed</DemoNote>
