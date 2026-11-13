@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View, ScrollView, useWindowDimensions } from 'react-native';
+import { Image, View, ScrollView, useWindowDimensions } from 'react-native';
 import { Typography, Button } from 'heroui-native';
 import { Clock3 } from 'lucide-react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
