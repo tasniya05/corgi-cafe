@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -49,6 +49,8 @@ export default function OrderScreen() {
   const [options, setOptions] = useState<DrinkOptions>({ ...defaultOptions });
   const [quantity, setQuantity] = useState(1);
   const [basketOpen, setBasketOpen] = useState(false);
+  const menuRef = useRef<FlatList<MenuItem>>(null);
+  const isWeb = Platform.OS === 'web';
   const [saved, setSaved] = useState(false);
   const { height } = useWindowDimensions();
   const categories: Category[] =
@@ -75,6 +77,33 @@ export default function OrderScreen() {
     selectFeedback();
     setOptions({ ...options, [key]: value });
   };
+  const cartRows = cart.map((row) => (
+    <Animated.View
+      key={row.key}
+      entering={FadeIn}
+      exiting={FadeOut}
+      className="border-border flex-row items-center gap-2 border-b py-3"
+    >
+      <View className="flex-1">
+        <Typography weight="semibold" style={{ fontSize: 14 }}>
+          {row.quantity} × {menu.find((item) => item.id === row.itemId)?.name}
+        </Typography>
+        <Typography className="text-muted mt-1" style={{ fontSize: 12 }}>
+          {optionLabel(row.options)}
+        </Typography>
+      </View>
+      <Typography style={{ fontSize: 13 }}>{money(itemPrice(row) * row.quantity)}</Typography>
+      <Button
+        size="sm"
+        isIconOnly
+        variant="ghost"
+        accessibilityLabel={`Remove ${menu.find((item) => item.id === row.itemId)?.name}`}
+        onPress={() => remove(row.key)}
+      >
+        <Trash2 size={16} color={colors.muted} />
+      </Button>
+    </Animated.View>
+  ));
   return (
     <CafeScreen scroll={false}>
       <KeyboardAvoidingView
@@ -82,6 +111,7 @@ export default function OrderScreen() {
         className="flex-1"
       >
         <FlatList
+          ref={menuRef}
           data={menu.filter((item) => item.category === category)}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
@@ -138,6 +168,16 @@ export default function OrderScreen() {
                 </Button>
               </View>
               <DemoNote>Preview orders only · no payment or cafe notification</DemoNote>
+              {isWeb && cart.length > 0 ? (
+                <View>
+                  <Heading>Your order</Heading>
+                  {cartRows}
+                  <View className="mt-4 flex-row justify-between">
+                    <Typography weight="bold">Total</Typography>
+                    <Typography weight="bold">{money(total)}</Typography>
+                  </View>
+                </View>
+              ) : null}
               <Heading>Something else?</Heading>
               <Choices
                 values={['Drinks', 'Food']}
@@ -207,10 +247,32 @@ export default function OrderScreen() {
         />
         {cart.length ? (
           <View className="border-border bg-background border-t px-6 py-3">
-            <Button className="rounded-xl" onPress={() => setBasketOpen(true)}>
+            {isWeb ? (
+              <View className="mb-2 flex-row justify-between">
+                <Typography style={{ fontSize: 13 }}>
+                  {count} {count === 1 ? 'item' : 'items'}
+                </Typography>
+                <Typography weight="bold" style={{ fontSize: 13 }}>
+                  {money(total)}
+                </Typography>
+              </View>
+            ) : null}
+            <Button
+              className="rounded-xl"
+              onPress={() => {
+                if (isWeb) {
+                  placeOrder();
+                  menuRef.current?.scrollToOffset({ offset: 0, animated: false });
+                } else {
+                  setBasketOpen(true);
+                }
+              }}
+            >
               <ShoppingBag color={colors.ink} size={18} />
               <Button.Label>
-                {count} {count === 1 ? 'item' : 'items'} · Review order · {money(total)}
+                {isWeb
+                  ? 'Confirm preview order'
+                  : `${count} ${count === 1 ? 'item' : 'items'} · Review order · ${money(total)}`}
               </Button.Label>
             </Button>
           </View>
@@ -357,77 +419,51 @@ export default function OrderScreen() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog>
-      <Dialog isOpen={basketOpen} onOpenChange={setBasketOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content className="rounded-3xl p-5">
-            <Dialog.Close />
-            <Dialog.Title>Your order</Dialog.Title>
-            <ScrollView
-              style={{ maxHeight: height * 0.45 }}
-              contentContainerStyle={{ paddingTop: 16 }}
-            >
-              {cart.length ? (
-                cart.map((row) => (
-                  <Animated.View
-                    key={row.key}
-                    entering={FadeIn}
-                    exiting={FadeOut}
-                    className="border-border flex-row items-center gap-2 border-b py-3"
-                  >
-                    <View className="flex-1">
-                      <Typography weight="semibold" style={{ fontSize: 14 }}>
-                        {row.quantity} × {menu.find((item) => item.id === row.itemId)?.name}
-                      </Typography>
-                      <Typography className="text-muted mt-1" style={{ fontSize: 12 }}>
-                        {optionLabel(row.options)}
-                      </Typography>
-                    </View>
-                    <Typography style={{ fontSize: 13 }}>
-                      {money(itemPrice(row) * row.quantity)}
-                    </Typography>
-                    <Button
-                      size="sm"
-                      isIconOnly
-                      variant="ghost"
-                      accessibilityLabel={`Remove ${menu.find((item) => item.id === row.itemId)?.name}`}
-                      onPress={() => remove(row.key)}
-                    >
-                      <Trash2 size={16} color={colors.muted} />
-                    </Button>
-                  </Animated.View>
-                ))
-              ) : (
-                <View className="items-center gap-3 py-8">
-                  <ShoppingBag size={32} color={colors.muted} />
-                  <Typography>Your next coffee starts here.</Typography>
-                  <Button variant="secondary" onPress={() => setBasketOpen(false)}>
-                    <Button.Label>Browse the menu</Button.Label>
-                  </Button>
-                </View>
-              )}
-            </ScrollView>
-            <View className="mt-5 gap-3">
-              <View className="flex-row justify-between">
-                <Typography weight="bold">Total</Typography>
-                <Typography weight="bold">{money(total)}</Typography>
-              </View>
-              <Typography className="text-muted" style={{ fontSize: 12 }}>
-                Preview only. This won’t place a real order.
-              </Typography>
-              <Button
-                isDisabled={!cart.length}
-                onPress={() => {
-                  placeOrder();
-                  setBasketOpen(false);
-                }}
+      {!isWeb ? (
+        <Dialog isOpen={basketOpen} onOpenChange={setBasketOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay />
+            <Dialog.Content className="rounded-3xl p-5">
+              <Dialog.Close />
+              <Dialog.Title>Your order</Dialog.Title>
+              <ScrollView
+                style={{ maxHeight: height * 0.45 }}
+                contentContainerStyle={{ paddingTop: 16 }}
               >
-                <Button.Label>Confirm preview order</Button.Label>
-              </Button>
-            </View>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog>
+                {cart.length ? (
+                  cartRows
+                ) : (
+                  <View className="items-center gap-3 py-8">
+                    <ShoppingBag size={32} color={colors.muted} />
+                    <Typography>Your next coffee starts here.</Typography>
+                    <Button variant="secondary" onPress={() => setBasketOpen(false)}>
+                      <Button.Label>Browse the menu</Button.Label>
+                    </Button>
+                  </View>
+                )}
+              </ScrollView>
+              <View className="mt-5 gap-3">
+                <View className="flex-row justify-between">
+                  <Typography weight="bold">Total</Typography>
+                  <Typography weight="bold">{money(total)}</Typography>
+                </View>
+                <Typography className="text-muted" style={{ fontSize: 12 }}>
+                  Preview only. This won’t place a real order.
+                </Typography>
+                <Button
+                  isDisabled={!cart.length}
+                  onPress={() => {
+                    placeOrder();
+                    setBasketOpen(false);
+                  }}
+                >
+                  <Button.Label>Confirm preview order</Button.Label>
+                </Button>
+              </View>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog>
+      ) : null}
     </CafeScreen>
   );
 }

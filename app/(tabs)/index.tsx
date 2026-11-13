@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Platform, View, ScrollView, useWindowDimensions } from 'react-native';
+import { View, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Dialog, Typography } from 'heroui-native';
 import { ArrowUpRight, Users, Clock3, Check, Armchair } from 'lucide-react-native';
@@ -123,33 +123,11 @@ export default function SeatsScreen() {
         </View>
       ) : (
         <View>
-          {Platform.OS === 'web' ? (
-            <View testID="inline-soft-hold" className="mt-5 gap-3">
-              <Typography weight="semibold">Arriving in</Typography>
-              <Choices
-                values={[5, 10, 15, 20]}
-                value={eta}
-                onChange={setEta}
-                label={(v) => `${v} min`}
-              />
-              <Typography className="text-muted" style={{ fontSize: 12 }}>
-                Your hold expires 5 minutes after your arrival time. This preview is not shared with
-                the cafe.
-              </Typography>
-            </View>
-          ) : null}
           <Button
             testID="start-soft-hold"
             className="mt-4 rounded-xl"
             isDisabled={!selected.length}
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                reserve(selected, eta);
-                setSelected([]);
-              } else {
-                setOpen(true);
-              }
-            }}
+            onPress={() => setOpen(true)}
           >
             <Button.Label>
               {selected.length
@@ -182,61 +160,57 @@ export default function SeatsScreen() {
           <ArrowUpRight color={colors.ink} size={22} />
         </Button>
       </View>
-      {Platform.OS !== 'web' ? (
-        <Dialog isOpen={open} onOpenChange={setOpen}>
-          <SoftHoldPortal
-            style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}
+      <Dialog isOpen={open} onOpenChange={setOpen}>
+        <SoftHoldPortal style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
+          <Dialog.Overlay />
+          <Dialog.Content
+            testID="soft-hold-dialog"
+            isSwipeable={false}
+            className="rounded-3xl p-5"
+            style={{ width: Math.min(420, width - 40), alignSelf: 'center' }}
           >
-            <Dialog.Overlay />
-            <Dialog.Content
-              testID="soft-hold-dialog"
-              isSwipeable={false}
-              className="rounded-3xl p-5"
-              style={{ width: Math.min(420, width - 40), alignSelf: 'center' }}
+            <View className="mb-3 flex-row items-center justify-between gap-3">
+              <Dialog.Title className="flex-1">See you soon.</Dialog.Title>
+              <Dialog.Close testID="close-soft-hold" accessibilityLabel="Close soft hold" />
+            </View>
+            <ScrollView
+              style={{ maxHeight: dialogBodyMaxHeight }}
+              contentContainerStyle={{ paddingBottom: 20 }}
+              showsVerticalScrollIndicator
             >
-              <View className="mb-3 flex-row items-center justify-between gap-3">
-                <Dialog.Title className="flex-1">See you soon.</Dialog.Title>
-                <Dialog.Close testID="close-soft-hold" accessibilityLabel="Close soft hold" />
-              </View>
-              <ScrollView
-                style={{ maxHeight: dialogBodyMaxHeight }}
-                contentContainerStyle={{ paddingBottom: 20 }}
-                showsVerticalScrollIndicator
-              >
-                <Dialog.Description>
-                  Seat{selected.length === 1 ? '' : 's'} {selected.join(', ')} · a heads-up, not a
-                  guaranteed reservation.
-                </Dialog.Description>
-                <Typography weight="semibold" className="mt-5 mb-3">
-                  Arriving in
-                </Typography>
-                <Choices
-                  values={[5, 10, 15, 20]}
-                  value={eta}
-                  onChange={setEta}
-                  label={(v) => `${v} min`}
-                />
-                <Typography className="text-muted mt-4" style={{ fontSize: 12 }}>
-                  Your hold expires 5 minutes after your arrival time. This preview is not shared
-                  with the cafe.
-                </Typography>
-              </ScrollView>
-              <Button
-                testID="confirm-soft-hold"
-                onPress={() => {
-                  reserve(selected, eta);
-                  setOpen(false);
-                  setSelected([]);
-                }}
-              >
-                <Button.Label>
-                  Soft hold {selected.length === 1 ? 'my seat' : 'our seats'}
-                </Button.Label>
-              </Button>
-            </Dialog.Content>
-          </SoftHoldPortal>
-        </Dialog>
-      ) : null}
+              <Dialog.Description>
+                Seat{selected.length === 1 ? '' : 's'} {selected.join(', ')} · a heads-up, not a
+                guaranteed reservation.
+              </Dialog.Description>
+              <Typography weight="semibold" className="mt-5 mb-3">
+                Arriving in
+              </Typography>
+              <Choices
+                values={[5, 10, 15, 20]}
+                value={eta}
+                onChange={setEta}
+                label={(v) => `${v} min`}
+              />
+              <Typography className="text-muted mt-4" style={{ fontSize: 12 }}>
+                Your hold expires 5 minutes after your arrival time. This preview is not shared with
+                the cafe.
+              </Typography>
+            </ScrollView>
+            <Button
+              testID="confirm-soft-hold"
+              onPress={() => {
+                reserve(selected, eta);
+                setOpen(false);
+                setSelected([]);
+              }}
+            >
+              <Button.Label>
+                Soft hold {selected.length === 1 ? 'my seat' : 'our seats'}
+              </Button.Label>
+            </Button>
+          </Dialog.Content>
+        </SoftHoldPortal>
+      </Dialog>
     </CafeScreen>
   );
 }
