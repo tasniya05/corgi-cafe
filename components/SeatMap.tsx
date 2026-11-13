@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Button, Typography } from 'heroui-native';
 import { DoorOpen, Coffee } from 'lucide-react-native';
-import { colors, occupiedSeats, heldSeats } from '@/lib/cafe';
+import { colors, occupiedSeats } from '@/lib/cafe';
 import { SleepingCorgi } from '@/components/SleepingCorgi';
 const positions = [
   [12, 20],
@@ -124,7 +124,7 @@ export function SeatMap({
         {positions.map(([x, y], i) => {
           const id = i + 1;
           const occupied = occupiedSeats.includes(id);
-          const isHeld = heldSeats.includes(id) || held.includes(id);
+          const isHeld = held.includes(id);
           const isSelected = selected.includes(id);
           return (
             <Button

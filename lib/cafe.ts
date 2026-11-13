@@ -175,7 +175,7 @@ export const optionLabel = (options: DrinkOptions) =>
     .filter(Boolean)
     .join(' · ') || 'As it comes';
 export const occupiedSeats = [1, 2, 4, 5, 7, 8, 10, 12, 15, 17, 18, 20, 21, 24];
-export const heldSeats = [6, 19];
+export const totalSeats = 24;
 export type QueueLevel = 'Quiet' | 'Normal' | 'Busy';
 export const queueInfo = {
   Quiet: { minutes: 3, ahead: 2 },
@@ -183,9 +183,14 @@ export const queueInfo = {
   Busy: { minutes: 12, ahead: 11 },
 };
 export type Hold = { seats: number[]; arrivalAt: number; expiresAt: number };
+const createDemoHolds = (): Hold[] => {
+  const arrivalAt = Date.now() + 15 * 60000;
+  return [{ seats: [6, 19], arrivalAt, expiresAt: arrivalAt + 5 * 60000 }];
+};
 export type CafeOrder = { id: string; items: CartItem[]; total: number; readyAt: number };
 type CafeState = {
   hold: Hold | null;
+  demoHolds: Hold[];
   usual: CartItem;
   cart: CartItem[];
   order: CafeOrder | null;
@@ -205,6 +210,7 @@ export const useCafe = create<CafeState>()(
   persist(
     (set, get) => ({
       hold: null,
+      demoHolds: createDemoHolds(),
       usual: {
         key: 'usual',
         itemId: 'flat-white',
@@ -225,8 +231,15 @@ export const useCafe = create<CafeState>()(
         successFeedback();
       },
       expireHold: () => {
-        const hold = get().hold;
-        if (hold && hold.expiresAt <= Date.now()) set({ hold: null });
+        const { hold, demoHolds } = get();
+        const now = Date.now();
+        const activeDemoHolds = demoHolds.filter((sample) => sample.expiresAt > now);
+        if ((hold && hold.expiresAt <= now) || activeDemoHolds.length !== demoHolds.length) {
+          set({
+            hold: hold && hold.expiresAt > now ? hold : null,
+            demoHolds: activeDemoHolds,
+          });
+        }
       },
       add: (item) => {
         set((s) => ({ cart: [...s.cart, { ...item, key: `${Date.now()}-${s.cart.length}` }] }));
@@ -271,7 +284,7 @@ export const useCafe = create<CafeState>()(
     {
       name: 'corgi-cafe-preview',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s) => ({ hold: s.hold, usual: s.usual, order: s.order }),
+      partialize: (s) => ({ hold: s.hold, demoHolds: s.demoHolds, usual: s.usual, order: s.order }),
     },
   ),
 );

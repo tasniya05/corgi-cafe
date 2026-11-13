@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, ScrollView, useWindowDimensions } from 'react-native';
+import { AppState, View, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Dialog, Typography } from 'heroui-native';
 import { ArrowUpRight, Users, Clock3, Check, Armchair } from 'lucide-react-native';
@@ -8,12 +8,21 @@ import { CafeScreen, Choices, DemoNote, Heading } from '@/components/CafeUI';
 import { SeatMap, SeatLegend } from '@/components/SeatMap';
 import { SoftHoldPortal } from '@/components/SoftHoldPortal';
 import { SoftHoldContent } from '@/components/SoftHoldContent';
-import { colors, useCafe, queueInfo, selectFeedback, errorFeedback } from '@/lib/cafe';
+import {
+  colors,
+  useCafe,
+  queueInfo,
+  selectFeedback,
+  errorFeedback,
+  occupiedSeats,
+  totalSeats,
+} from '@/lib/cafe';
 export default function SeatsScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const dialogBodyMaxHeight = Math.max(80, height - insets.top - insets.bottom - 224);
-  const hold = useCafe((s) => s.hold);
+  const storedHold = useCafe((s) => s.hold);
+  const demoHolds = useCafe((s) => s.demoHolds);
   const reserve = useCafe((s) => s.reserve);
   const cancelHold = useCafe((s) => s.cancelHold);
   const expireHold = useCafe((s) => s.expireHold);
@@ -24,14 +33,35 @@ export default function SeatsScreen() {
   const [error, setError] = useState('');
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    expireHold();
-    const timer = setInterval(() => {
+    const refresh = () => {
       setNow(Date.now());
       expireHold();
-    }, 10000);
-    return () => clearInterval(timer);
-  }, [expireHold]);
-  const available = 8 - (hold?.seats.length ?? 0);
+    };
+    refresh();
+    const timer = setInterval(refresh, 10000);
+    const expirations = [...demoHolds, ...(storedHold ? [storedHold] : [])]
+      .map((active) => active.expiresAt)
+      .filter((expiresAt) => expiresAt > Date.now());
+    const expirationTimer = expirations.length
+      ? setTimeout(refresh, Math.max(0, Math.min(...expirations) - Date.now()) + 1)
+      : undefined;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => {
+      clearInterval(timer);
+      clearTimeout(expirationTimer);
+      subscription.remove();
+    };
+  }, [expireHold, storedHold, demoHolds]);
+  const hold = storedHold && storedHold.expiresAt > now ? storedHold : null;
+  const activeHolds = [
+    ...demoHolds.filter((sample) => sample.expiresAt > now),
+    ...(hold ? [hold] : []),
+  ];
+  const held = [...new Set(activeHolds.flatMap((active) => active.seats))];
+  const incoming = held.length;
+  const available = totalSeats - new Set([...occupiedSeats, ...held]).size;
   const toggle = (id: number) => {
     if (hold) return;
     setError('');
@@ -66,7 +96,7 @@ export default function SeatsScreen() {
               seats available
             </Typography>
             <Typography className="text-muted" style={{ fontSize: 12 }}>
-              of 24 · demo availability
+              of {totalSeats} · demo availability
             </Typography>
           </View>
         </View>
@@ -81,15 +111,14 @@ export default function SeatsScreen() {
       >
         Find your spot
       </Heading>
-      <SeatMap selected={selected} held={hold?.seats ?? []} onSelect={toggle} />
+      <SeatMap selected={selected} held={held} onSelect={toggle} />
       <SeatLegend />
       <View className="bg-sunshine mt-5 flex-row items-center gap-3 rounded-xl px-4 py-3">
         <Users size={21} color={colors.ink} />
         <Typography className="flex-1" style={{ fontSize: 13, lineHeight: 19 }} weight="medium">
-          4 people on their way in 15 minutes
-          {hold
-            ? ` · plus your ${hold.seats.length === 1 ? 'seat' : 'group'} in ${Math.max(0, Math.ceil((hold.arrivalAt - now) / 60000))} min`
-            : ''}
+          {incoming === 0
+            ? 'No one on their way'
+            : `${incoming} ${incoming === 1 ? 'person on their way' : 'people on their way'}`}
         </Typography>
       </View>
       {error ? (
