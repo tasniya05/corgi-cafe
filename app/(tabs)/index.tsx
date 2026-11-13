@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { CafeScreen, Choices, DemoNote, Heading } from '@/components/CafeUI';
 import { SeatMap, SeatLegend } from '@/components/SeatMap';
 import { SoftHoldPortal } from '@/components/SoftHoldPortal';
+import { SoftHoldContent } from '@/components/SoftHoldContent';
 import { colors, useCafe, queueInfo, selectFeedback, errorFeedback } from '@/lib/cafe';
 export default function SeatsScreen() {
   const { width, height } = useWindowDimensions();
@@ -163,7 +164,7 @@ export default function SeatsScreen() {
       <Dialog isOpen={open} onOpenChange={setOpen}>
         <SoftHoldPortal style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
           <Dialog.Overlay />
-          <Dialog.Content
+          <SoftHoldContent
             testID="soft-hold-dialog"
             isSwipeable={false}
             className="rounded-3xl p-5"
@@ -174,6 +175,7 @@ export default function SeatsScreen() {
               <Dialog.Close testID="close-soft-hold" accessibilityLabel="Close soft hold" />
             </View>
             <ScrollView
+              testID="soft-hold-body"
               style={{ maxHeight: dialogBodyMaxHeight }}
               contentContainerStyle={{ paddingBottom: 20 }}
               showsVerticalScrollIndicator
@@ -208,7 +210,7 @@ export default function SeatsScreen() {
                 Soft hold {selected.length === 1 ? 'my seat' : 'our seats'}
               </Button.Label>
             </Button>
-          </Dialog.Content>
+          </SoftHoldContent>
         </SoftHoldPortal>
       </Dialog>
     </CafeScreen>
