@@ -6,6 +6,7 @@ import { ArrowUpRight, Users, Clock3, Check, Armchair } from 'lucide-react-nativ
 import { router } from 'expo-router';
 import { CafeScreen, Choices, DemoNote, Heading } from '@/components/CafeUI';
 import { SeatMap, SeatLegend } from '@/components/SeatMap';
+import { SoftHoldPortal } from '@/components/SoftHoldPortal';
 import { colors, useCafe, queueInfo, selectFeedback, errorFeedback } from '@/lib/cafe';
 export default function SeatsScreen() {
   const { width, height } = useWindowDimensions();
@@ -157,7 +158,7 @@ export default function SeatsScreen() {
         </Button>
       </View>
       <Dialog isOpen={open} onOpenChange={setOpen}>
-        <Dialog.Portal style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
+        <SoftHoldPortal style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
           <Dialog.Overlay />
           <Dialog.Content
             testID="soft-hold-dialog"
@@ -205,7 +206,7 @@ export default function SeatsScreen() {
               </Button.Label>
             </Button>
           </Dialog.Content>
-        </Dialog.Portal>
+        </SoftHoldPortal>
       </Dialog>
     </CafeScreen>
   );
